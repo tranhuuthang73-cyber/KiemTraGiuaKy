@@ -1,0 +1,137 @@
+@model IEnumerable<KiemTraGiuaKy.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h2 style="color: #371885; font-weight: bold; margin: 0;">
+            📊 HỆ THỐNG THỐNG KÊ ADMIN
+        </h2>
+        <span class="badge bg-primary px-3 py-2 fw-bold text-uppercase fs-6">Quyền Admin</span>
+    </div>
+
+    <!-- Hàng thẻ thống kê KPI -->
+    <div class="row mb-5">
+        <!-- Thẻ Tổng số học phần -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #512bd4 0%, #7c5ef2 100%);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 fw-bold mb-1" style="font-size: 0.85rem;">Tổng số học phần</h6>
+                            <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalCourses</h2>
+                        </div>
+                        <div class="fs-1 opacity-50">📚</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thẻ Tổng số sinh viên -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 fw-bold mb-1" style="font-size: 0.85rem;">Tổng số sinh viên</h6>
+                            <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalStudents</h2>
+                        </div>
+                        <div class="fs-1 opacity-50">🎓</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thẻ Tổng số lượt đăng ký -->
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm text-white" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase text-white-50 fw-bold mb-1" style="font-size: 0.85rem;">Tổng lượt đăng ký</h6>
+                            <h2 class="display-5 fw-bold mb-0">@ViewBag.TotalEnrollments</h2>
+                        </div>
+                        <div class="fs-1 opacity-50">📝</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê chi tiết & Lối tắt -->
+    <div class="row">
+        <!-- Bảng 5 lượt đăng ký gần đây -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border" style="border-color: #e0d4fc;">
+                <div class="card-header bg-white py-3" style="border-bottom: 2px solid #f3efff;">
+                    <h5 class="mb-0 fw-bold text-dark">🕒 Lượt đăng ký học phần gần đây</h5>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="p-4 text-center text-muted">Chưa có lượt đăng ký học phần nào.</div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead style="background-color: #fcfbfe;">
+                                    <tr>
+                                        <th class="ps-4">Tài khoản Sinh viên</th>
+                                        <th>Học phần</th>
+                                        <th>Ngày đăng ký</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="ps-4">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="rounded-circle bg-light text-center me-2 d-flex justify-content-center align-items-center" style="width: 32px; height: 32px;">
+                                                        👤
+                                                    </div>
+                                                    <span>@item.User?.Email</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <strong style="color: #512bd4;">@item.Course?.Name</strong>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted">@item.EnrollDate.ToString("dd/MM/yyyy HH:mm")</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng lối tắt quản lý cho Admin -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border" style="border-color: #e0d4fc;">
+                <div class="card-header bg-white py-3" style="border-bottom: 2px solid #f3efff;">
+                    <h5 class="mb-0 fw-bold text-dark">⚙️ Thao tác nhanh</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a asp-controller="Courses" asp-action="Index" class="btn btn-outline-primary py-3 fw-bold">
+                            📖 Vào trang Quản lý Học phần
+                        </a>
+                        <a asp-controller="Courses" asp-action="Create" class="btn text-white py-3 fw-bold" style="background-color: #512bd4;">
+                            ➕ Thêm Học phần mới
+                        </a>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary py-3 fw-bold">
+                            🏠 Quay về Trang chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

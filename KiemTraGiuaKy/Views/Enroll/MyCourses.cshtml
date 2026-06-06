@@ -1,0 +1,87 @@
+@model IEnumerable<KiemTraGiuaKy.Models.Enrollment>
+
+@{
+    ViewData["Title"] = "Học phần của tôi";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4" style="color: #512bd4; font-weight: bold; border-bottom: 2px solid #512bd4; padding-bottom: 10px;">
+        📚 HỌC PHẦN ĐÃ ĐĂNG KÝ
+    </h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center my-5 p-5 bg-light rounded shadow-sm" style="border: 1px dashed #ced4da;">
+            <h4 class="text-muted">Bạn chưa đăng ký học phần nào.</h4>
+            <p class="text-muted mb-4">Hãy quay lại trang chủ để khám phá và đăng ký các khóa học hấp dẫn!</p>
+            <a asp-controller="Home" asp-action="Index" class="btn text-white px-4 py-2" style="background-color: #512bd4;">
+                Trang chủ học phần
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded shadow-sm p-3 border" style="border-color: #e0d4fc;">
+            <table class="table table-hover align-middle">
+                <thead style="background-color: #f3efff; color: #512bd4;">
+                    <tr>
+                        <th scope="col" style="width: 100px;">Hình ảnh</th>
+                        <th scope="col">Tên học phần</th>
+                        <th scope="col">Thể loại</th>
+                        <th scope="col" class="text-center">Số tín chỉ</th>
+                        <th scope="col">Giảng viên</th>
+                        <th scope="col">Ngày đăng ký</th>
+                        <th scope="col" class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <img src="@item.Course.Image" class="rounded" alt="@item.Course.Name" 
+                                     style="width: 80px; height: 55px; object-fit: cover;" 
+                                     onerror="this.src='https://via.placeholder.com/80x55/e0d4fc/512bd4?text=Course'">
+                            </td>
+                            <td>
+                                <strong style="color: #371885;">@item.Course.Name</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">@item.Course.Category?.Name</span>
+                            </td>
+                            <td class="text-center">
+                                <span class="badge" style="background-color: #512bd4;">@item.Course.Credits</span>
+                            </td>
+                            <td>@item.Course.Lecturer</td>
+                            <td>@item.EnrollDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-center">
+                                <form asp-controller="Enroll" asp-action="Cancel" method="post" 
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn hủy đăng ký học phần này không?');">
+                                    <input type="hidden" name="courseId" value="@item.CourseId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3">
+                                        Hủy đăng ký
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

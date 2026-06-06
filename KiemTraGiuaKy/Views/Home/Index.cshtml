@@ -1,0 +1,119 @@
+@model IEnumerable<KiemTraGiuaKy.Models.Course>
+
+@{
+    ViewData["Title"] = "Danh sách học phần";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4" style="color: #512bd4; font-weight: bold;">HỆ THỐNG ĐĂNG KÝ HỌC PHẦN</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Index" method="get" class="mb-4 d-flex justify-content-center">
+        <div class="input-group w-50">
+            <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Nhập tên học phần cần tìm..." style="border-color: #512bd4;">
+            <button type="submit" class="btn text-white" style="background-color: #512bd4;">Tìm kiếm</button>
+        </div>
+    </form>
+
+    <div class="row">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="col-12 text-center text-muted">
+                <p>Hệ thống hiện chưa có học phần nào. Cậu cần thêm dữ liệu vào database nhé!</p>
+            </div>
+        }
+        else
+        {
+            foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm" style="border: 1px solid #e0d4fc;">
+                        <img src="@item.Image" class="card-img-top" alt="@item.Name" style="height: 200px; object-fit: cover;" onerror="this.src='https://via.placeholder.com/300x200/e0d4fc/512bd4?text=Course+Image'">
+                        
+                        <div class="card-body">
+                            <h5 class="card-title" style="color: #371885; font-weight: 600;">@item.Name</h5>
+                            <p class="card-text mb-1"><strong>Giảng viên:</strong> @item.Lecturer</p>
+                            <p class="card-text"><strong>Số tín chỉ:</strong> <span class="badge" style="background-color: #512bd4;">@item.Credits</span></p>
+                        </div>
+                        <div class="card-footer bg-white border-0 text-center pb-3">
+                            @if (User.Identity != null && User.Identity.IsAuthenticated)
+                            {
+                                if (User.IsInRole("STUDENT"))
+                                {
+                                    var enrolledIds = ViewBag.EnrolledCourseIds as List<int> ?? new List<int>();
+                                    if (enrolledIds.Contains(item.Id))
+                                    {
+                                        <form asp-controller="Enroll" asp-action="Cancel" method="post" class="d-inline"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn hủy đăng ký học phần này không?');">
+                                            <input type="hidden" name="courseId" value="@item.Id" />
+                                            <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-bold py-2">
+                                                ❌ Hủy đăng ký
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Enroll" asp-action="Enroll" method="post" class="d-inline">
+                                            <input type="hidden" name="courseId" value="@item.Id" />
+                                            <button type="submit" class="btn text-white btn-sm w-100 fw-bold py-2" style="background-color: #512bd4;">
+                                                📝 Enroll Course
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                                else if (User.IsInRole("ADMIN"))
+                                {
+                                    <div class="d-grid gap-2">
+                                        <a asp-controller="Courses" asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm fw-bold py-2">
+                                            ✏️ Sửa (Admin)
+                                        </a>
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <form asp-controller="Enroll" asp-action="Enroll" method="post" class="d-inline">
+                                    <input type="hidden" name="courseId" value="@item.Id" />
+                                    <button type="submit" class="btn btn-outline-primary btn-sm w-100 fw-bold py-2">
+                                        📝 Đăng nhập để Enroll
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-4">
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-searchString="@ViewBag.SearchString" 
+                           style="@(i == ViewBag.CurrentPage ? "background-color: #512bd4; border-color: #512bd4; color: white;" : "color: #512bd4;")">
+                           @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>
